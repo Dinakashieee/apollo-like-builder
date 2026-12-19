@@ -93,7 +93,7 @@ export function AppLayout() {
         <div className="flex-1 flex w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-16 flex items-center gap-3 border-b border-border/60 bg-card/50 backdrop-blur-xl px-4 sticky top-0 z-30">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-md">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="hidden md:flex relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -108,7 +108,7 @@ export function AppLayout() {
               <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-9 w-9 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground text-sm font-semibold shadow-glow overflow-hidden">
+                  <button className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md bg-primary text-sm font-semibold text-primary-foreground">
                     {profile?.avatar_url ? (
                       <img src={profile.avatar_url} alt="avatar" className="h-full w-full object-cover" />
                     ) : (

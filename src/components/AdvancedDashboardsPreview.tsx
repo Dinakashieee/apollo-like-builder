@@ -10,7 +10,7 @@ import {
   TrendingUp,
   Eye,
   MousePointerClick,
-  Sparkles,
+  Lightbulb,
   Send,
   Building2,
   ArrowUpRight,
@@ -38,9 +38,9 @@ type TabKey =
   | "composer";
 
 const TABS: { key: TabKey; label: string; icon: typeof Globe; sub: string }[] = [
-  { key: "landing",     label: "Landing pages",     icon: Globe,         sub: "Personalized micro-sites per prospect — live views" },
-  { key: "whatsapp",    label: "WhatsApp",          icon: MessageCircle, sub: "Connect WhatsApp & reply from one inbox" },
-  { key: "ai",          label: "AI deal intel",     icon: Brain,         sub: "Real-time intent scoring & next-best action" },
+  { key: "landing",     label: "Landing pages",     icon: Globe,         sub: "Personalized pages for leads and campaigns" },
+  { key: "whatsapp",    label: "WhatsApp",          icon: MessageCircle, sub: "Review customer conversations and suggested replies" },
+  { key: "ai",          label: "AI deal intel",     icon: Brain,         sub: "Fit, intent, signal and stage with supporting evidence" },
   { key: "competitors", label: "Competitors",       icon: Swords,        sub: "Who your prospects are evaluating right now" },
   { key: "targets",     label: "New targets",       icon: Target,        sub: "Freshly-matched accounts from your profile" },
   { key: "composer",    label: "Email composer",    icon: PenLine,       sub: "AI drafts grounded in real account signals" },
@@ -50,26 +50,14 @@ export function AdvancedDashboardsPreview() {
   const [tab, setTab] = useState<TabKey>("landing");
 
   return (
-    <div className="relative card-elevated overflow-hidden border border-border/60 shadow-elevated">
-      {/* Window chrome */}
-      <div className="flex items-center gap-1.5 px-4 py-3 border-b border-border/60 bg-muted/30">
-        <div className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
-        <div className="h-2.5 w-2.5 rounded-full bg-hot/60" />
-        <div className="h-2.5 w-2.5 rounded-full bg-success/60" />
-        <span className="ml-3 text-[11px] text-muted-foreground font-medium">
-          app.engageiq.com / workspace
-        </span>
-        <span className="ml-auto flex items-center gap-1.5 text-[10px] font-bold bg-success/10 text-success px-2 py-1 rounded-md">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-success" />
-          </span>
-          LIVE
-        </span>
+    <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-card">
+      <div className="flex items-center justify-between gap-4 border-b border-border bg-primary-deep px-4 py-3 text-primary-foreground sm:px-6">
+        <span className="text-[10px] font-bold uppercase tracking-[0.16em]">EngageIQ.lk / Product tour</span>
+        <span className="text-[9px] uppercase tracking-wider text-primary-foreground/60">Illustrative sample data</span>
       </div>
 
       {/* Tab bar */}
-      <div className="flex flex-wrap gap-2 px-4 sm:px-6 pt-4 bg-gradient-soft">
+      <div className="flex flex-wrap gap-x-1 border-b border-border bg-background px-3 pt-3 sm:px-5">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = tab === t.key;
@@ -77,10 +65,10 @@ export function AdvancedDashboardsPreview() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all border ${
+              className={`group flex items-center gap-2 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                 active
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "bg-card text-primary-deep border-border/60 hover:border-primary/40"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -90,7 +78,7 @@ export function AdvancedDashboardsPreview() {
         })}
       </div>
 
-      <div className="p-4 sm:p-6 lg:p-7 bg-gradient-soft">
+      <div className="bg-background p-4 sm:p-6 lg:p-7">
         <p className="text-[11px] text-muted-foreground mb-4">
           {TABS.find((t) => t.key === tab)?.sub}
         </p>
@@ -118,12 +106,7 @@ function useTicker(initial: number, step = 1, intervalMs = 1800) {
 }
 
 function LivePulse() {
-  return (
-    <span className="relative flex h-2 w-2">
-      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-      <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
-    </span>
-  );
+  return <span className="inline-block h-2 w-2 bg-primary" aria-hidden />;
 }
 
 /* ---------------- Landing pages ---------------- */

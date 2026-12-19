@@ -2,7 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
-  Sparkles,
+  Brain,
   Mail,
   Workflow,
   Settings,
@@ -46,7 +46,7 @@ const mainItems = [
   { title: "SignalHire Claim", url: "/app/signalhire", icon: ListChecks, badge: "New" },
   
   
-  { title: "AI Insights", url: "/app/intelligence", icon: Sparkles, badge: "AI" },
+  { title: "AI Insights", url: "/app/intelligence", icon: Brain, badge: "AI" },
   { title: "Targets", url: "/app/targets", icon: Target },
   { title: "Email Composer", url: "/app/composer", icon: Mail },
   { title: "Automation", url: "/app/automation", icon: Workflow },
@@ -107,7 +107,7 @@ export function AppSidebar() {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
-                      className="h-10 px-3 data-[active=true]:bg-sidebar-accent"
+                      className="h-10 rounded-none border-l-2 border-transparent px-3 data-[active=true]:border-sidebar-primary data-[active=true]:bg-sidebar-accent"
                     >
                       <NavLink to={item.url} end={item.end}>
                         <item.icon
@@ -129,7 +129,7 @@ export function AppSidebar() {
                               {item.title}
                             </span>
                             {item.badge && (
-                              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gradient-primary text-primary-foreground">
+                              <span className="ml-auto text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/45">
                                 {item.badge}
                               </span>
                             )}

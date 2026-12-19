@@ -21,9 +21,9 @@ export function Logo({
 }: LogoProps) {
   const content = (
     <div className={cn("flex items-center gap-2.5", className)}>
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-primary shadow-glow">
-        <MessageSquareText className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
-        <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-hot border-2 border-background" />
+      <div className="relative flex h-9 w-9 items-center justify-center rounded-md bg-primary">
+        <MessageSquareText className="h-5 w-5 text-primary-foreground" strokeWidth={2.25} />
+        <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-sm border-2 border-background bg-primary-glow" />
       </div>
       {showText && (
         <span

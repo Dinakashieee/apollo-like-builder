@@ -24,10 +24,10 @@ export function WelcomeSideCard({ open, onClose, href, linkLabel }: WelcomeSideC
     <aside
       role="dialog"
       aria-label="Welcome to EngageIQ.lk"
-      className="fixed bottom-4 right-4 z-50 w-72 overflow-hidden rounded-xl border border-border/60 bg-background shadow-xl sm:w-[22rem]"
+      className="fixed bottom-4 right-4 z-50 w-72 overflow-hidden rounded-md border border-border bg-background shadow-elevated sm:w-[22rem]"
     >
-      <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
-        <span className="text-xs font-semibold tracking-wide text-foreground/90">Welcome 👋</span>
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <span className="text-xs font-semibold tracking-wide text-foreground/90">Welcome to EngageIQ.lk</span>
         <button
           type="button"
           aria-label="Close welcome"
