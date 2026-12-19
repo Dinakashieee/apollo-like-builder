@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { captureProblem, paypalQuantity } from '../_shared/paypal-capture.ts';
 import { addMonths, getPayPalAccessToken, getPayPalBase, getPayPalEnv, getPayPalPlan } from '../_shared/paypal.ts';
 
 const corsHeaders = {
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
         ?? data?.purchase_units?.[0]?.custom_id
         ?? '{}';
       custom = JSON.parse(customRaw);
-      if (custom.userId && custom.userId !== u.user.id) {
+      if (custom.userId !== u.user.id) {
         return new Response(JSON.stringify({ error: 'Order does not belong to this user' }), {
           status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
@@ -77,6 +78,17 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Could not resolve plan from order' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+    // Fulfil only a completed PayPal capture for the exact plan price.
+    const problem = captureProblem(data, plan, custom, u.user.id);
+    if (problem) {
+      console.error('PayPal capture not fulfilled:', { problem, orderId });
+      return new Response(JSON.stringify({
+        ok: false,
+        issue: 'PAYMENT_NOT_COMPLETED',
+        message: 'PayPal has not confirmed this payment as completed, so nothing was added to your account. If you were charged, please contact support.',
+        recoverable: false,
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const capturedAt = new Date();
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -153,7 +165,7 @@ Deno.serve(async (req) => {
           status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
-      const qty = Math.max(1, Math.min(99, Number(custom.quantity ?? 1) || 1));
+      const qty = paypalQuantity(plan, custom);
       const { error: addonErr } = await admin.from('workspace_addons').upsert({
         workspace_id: workspaceId,
         user_id: u.user.id,

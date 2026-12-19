@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { LandingImg } from "@/components/LandingImg";
 
 export type BlockStyle = "primary" | "secondary" | "outline";
 
@@ -87,7 +88,7 @@ export function renderBlock(
       if (!b.url) return null;
       const widthCls = b.width === "sm" ? "max-w-[200px]" : b.width === "md" ? "max-w-[400px]" : b.width === "lg" ? "max-w-[640px]" : "w-full";
       const alignCls = b.align === "left" ? "mr-auto" : b.align === "right" ? "ml-auto" : b.align === "full" ? "w-full" : "mx-auto";
-      return <img src={b.url} alt={b.alt || ""} className={`${widthCls} ${alignCls} h-auto block ${b.rounded ? "rounded-lg" : ""}`} loading="lazy" />;
+      return <LandingImg src={b.url} alt={b.alt || ""} className={`${widthCls} ${alignCls} h-auto block ${b.rounded ? "rounded-lg" : ""}`} loading="lazy" />;
     }
     case "video":
       return b.url ? (

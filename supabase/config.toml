@@ -40,3 +40,9 @@ verify_jwt = true
 [functions.signalhire-callback]
 verify_jwt = false
 
+
+[functions.landing-asset]
+verify_jwt = false
+
+[functions.career-cv-upload]
+verify_jwt = false

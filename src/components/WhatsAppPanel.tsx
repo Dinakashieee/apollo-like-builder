@@ -90,6 +90,7 @@ export function WhatsAppPanel({ leadId }: { leadId: string }) {
 
   const sendVia = async (mode: "twilio" | "click_to_chat") => {
     if (!phone || !body) return toast({ title: "Phone & message required", variant: "destructive" });
+    if (mode === "twilio" && !targetMatches) return toast({ title: "Save this number on the lead first", description: "Messages can only be sent to a number saved on the lead.", variant: "destructive" });
     setSending(true);
     const { data, error } = await supabase.functions.invoke("whatsapp-send", {
       body: { leadId, phone, body, mode },

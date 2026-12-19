@@ -34,9 +34,8 @@ Deno.serve(async req => {
     const path = `${workspace_id}/${crypto.randomUUID()}.jpg`;
     const { error: uploadError } = await admin.storage.from('landing-assets').upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
     if (uploadError) return reply({ error: 'Your image could not be saved.' }, 500);
-    const { data: signed, error: signedError } = await admin.storage.from('landing-assets').createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-    if (signedError || !signed) return reply({ error: 'Your image link could not be created.' }, 500);
-    return reply({ url: signed.signedUrl });
+    // Link through landing-asset: it works only while a published page uses the image.
+    return reply({ url: `${url}/functions/v1/landing-asset?path=${path}` });
   } catch (error) {
     const status = error instanceof GatewayError && error.httpStatus === 402 ? 402 : 500;
     return reply({ error: status === 402 ? 'Image creation credits are currently unavailable.' : 'Image creation failed. Your description is preserved; please try later.' }, status);

@@ -18,7 +18,7 @@ async function sendWelcomeEmail(userId: string, planName: string) {
     const email = userRes?.user?.email;
     if (!email) return;
     // Best-effort: log so we have an audit trail. A real provider can be wired later.
-    console.log('Welcome email queued:', { userId, email, planName });
+    console.log('Welcome email queued:', { userId, planName });
   } catch (e) {
     console.error('sendWelcomeEmail failed:', e);
   }

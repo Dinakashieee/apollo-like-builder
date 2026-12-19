@@ -2,6 +2,7 @@
 // Can also update lead status via a tool call (writes via the user's RLS-scoped client).
 // Counts toward Free tier AI email quota (20/mo).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { sanitizeChatMessages } from "../_shared/chat-messages.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { checkAiEmailQuota, incrementAiEmails } from "../_shared/entitlements.ts";
 
@@ -59,7 +60,8 @@ serve(async (req) => {
       });
     }
     const { messages, workspace_id } = await req.json();
-    if (!Array.isArray(messages) || !workspace_id) {
+    const safeMessages = sanitizeChatMessages(messages);
+    if (!safeMessages || !workspace_id) {
       return new Response(JSON.stringify({ error: "messages and workspace_id required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -123,7 +125,7 @@ ${context}`;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
-    const baseMessages = [{ role: "system", content: systemPrompt }, ...messages.slice(-12)];
+    const baseMessages = [{ role: "system", content: systemPrompt }, ...safeMessages];
 
     // First pass: non-streaming so we can detect tool calls.
     const first = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
+import { LandingImg } from '@/components/LandingImg';
 
 export function LandingImageCreator({ workspaceId, onCreated }: { workspaceId?: string; onCreated: (url: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -44,7 +45,7 @@ export function LandingImageCreator({ workspaceId, onCreated }: { workspaceId?: 
         <Select value={size} onValueChange={setSize} disabled={busy}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="1536x1024">Landscape</SelectItem><SelectItem value="1024x1024">Square</SelectItem></SelectContent></Select>
         <p className="text-xs text-muted-foreground">Each request uses one credit from your monthly AI allowance, including unsuccessful requests.</p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {image && <img src={image} alt={prompt} className="max-h-64 w-full rounded-md object-contain" />}
+        {image && <LandingImg src={image} alt={prompt} className="max-h-64 w-full rounded-md object-contain" />}
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" disabled={busy || prompt.trim().length < 5} onClick={generate}>{busy ? 'Creating…' : image ? 'Create another' : 'Generate image'}</Button>
           {image && <Button type="button" disabled={busy} onClick={() => { onCreated(image); setOpen(false); toast({ title: 'Image added', description: 'Save your page to keep it.' }); }}>Use image</Button>}

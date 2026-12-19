@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvCell } from "@/lib/companySignals";
 import { Search, Download, Flame, Sun, Snowflake, Minus, MessageSquare, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -134,7 +135,7 @@ export default function Leads() {
       headers.join(","),
       ...filtered.map((l) =>
         headers
-          .map((h) => `"${String((l as any)[h] ?? "").replace(/"/g, '""')}"`)
+          .map((h) => csvCell((l as any)[h]))
           .join(",")
       ),
     ];

@@ -1,5 +1,6 @@
 // Public support chatbot for the landing page. No auth.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { sanitizeChatMessages } from "../_shared/chat-messages.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,13 +59,12 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    // Cap individual message size to prevent prompt-stuffing abuse.
-    for (const m of messages) {
-      if (typeof m?.content === "string" && m.content.length > 4000) {
-        return new Response(JSON.stringify({ error: "Message too long." }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+    // Only visitor and assistant turns of bounded size are accepted; the server sets the instructions.
+    const safeMessages = sanitizeChatMessages(messages, 12, 2000);
+    if (!safeMessages) {
+      return new Response(JSON.stringify({ error: "Invalid or too long message." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     let systemPrompt = SYSTEM_PROMPT;
@@ -84,7 +84,8 @@ serve(async (req) => {
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [{ role: "system", content: systemPrompt }, ...messages.slice(-12)],
+        messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
+        max_tokens: 1200,
         stream: true,
       }),
     });

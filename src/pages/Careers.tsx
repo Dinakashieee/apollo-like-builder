@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import poster from "@/assets/engageiq_internship.asset.json";
 import { applicationSchema, internship } from "@/lib/careers";
 import { CareerCvUpload } from "@/components/CareerCvUpload";
-import { CV_BUCKET, cvContentType, validateCv } from "@/lib/careerCv";
+import { validateCv } from "@/lib/careerCv";
 
 export default function Careers() {
   const [busy, setBusy] = useState(false);
@@ -33,9 +33,11 @@ export default function Careers() {
       if (cv) {
         if (uploadedCv?.file === cv) cvPath = uploadedCv.path;
         else {
-          cvPath = `${crypto.randomUUID()}.${cv.name.split(".").pop()?.toLowerCase()}`;
-          const upload = await supabase.storage.from(CV_BUCKET).upload(cvPath, cv, { contentType: cvContentType(cv.name), upsert: false });
-          if (upload.error) throw upload.error;
+          const body = new FormData();
+          body.append("file", cv);
+          const upload = await supabase.functions.invoke("career-cv-upload", { body });
+          if (upload.error || typeof upload.data?.path !== "string") throw upload.error ?? new Error("CV upload failed");
+          cvPath = upload.data.path as string;
           setUploadedCv({ file: cv, path: cvPath });
         }
       }

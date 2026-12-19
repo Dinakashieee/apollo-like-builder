@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LandingImg } from "@/components/LandingImg";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Block, renderBlock, interpolate, ctaStyle } from "@/lib/landingBlocks";
@@ -152,7 +153,7 @@ export default function PublicLandingPage({ byHost = false }: Props) {
     return (
       <div className="min-h-screen grid md:grid-cols-2">
         <div className="p-12 flex flex-col justify-center" style={{ background: accent, color: "white" }}>
-          {page.logo_url && <img src={page.logo_url} alt="" className="h-10 mb-8 brightness-0 invert" />}
+          {page.logo_url && <LandingImg src={page.logo_url} alt="" className="h-10 mb-8 brightness-0 invert" />}
           <h1 className="text-4xl md:text-5xl font-bold mb-4">{headline}</h1>
           <p className="text-lg text-white/85">{sub}</p>
         </div>
@@ -173,7 +174,7 @@ export default function PublicLandingPage({ byHost = false }: Props) {
   return (
     <div className={wrapperCls} style={wrapperStyle}>
       <div className={containerCls}>
-        {page.logo_url && <img src={page.logo_url} alt="" className={`h-10 mb-10 ${onDark ? "brightness-0 invert" : ""}`} />}
+        {page.logo_url && <LandingImg src={page.logo_url} alt="" className={`h-10 mb-10 ${onDark ? "brightness-0 invert" : ""}`} />}
         {hasBlocks ? (
           <div className="space-y-6">
             {page.blocks.map((b, i) => (

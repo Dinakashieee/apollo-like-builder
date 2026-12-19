@@ -21,14 +21,20 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get('Authorization') ?? '';
     const trusted = authorization === `Bearer ${key}`;
     const admin = createClient(url, key);
-    const { data: account, error: accountError } = await admin.from('account_intelligence').select('*').eq('id', parsed.data.company_id).maybeSingle();
-    if (accountError || !account) return respond({ error: 'Company not found' }, 404);
+    // Identify the caller before reading anything, and answer the same way for
+    // a missing company and one in another workspace.
+    let userId: string | null = null;
     if (!trusted) {
       const client = createClient(url, anon, { global: { headers: { Authorization: authorization } } });
       const { data: { user } } = await client.auth.getUser();
       if (!user) return respond({ error: 'Sign in to research companies' }, 401);
-      const { data: member } = await admin.from('workspace_members').select('id').eq('workspace_id', account.workspace_id).eq('user_id', user.id).maybeSingle();
-      if (!member) return respond({ error: 'Forbidden' }, 403);
+      userId = user.id;
+    }
+    const { data: account, error: accountError } = await admin.from('account_intelligence').select('*').eq('id', parsed.data.company_id).maybeSingle();
+    if (accountError || !account) return respond({ error: 'Company not found' }, 404);
+    if (!trusted) {
+      const { data: member } = await admin.from('workspace_members').select('id').eq('workspace_id', account.workspace_id).eq('user_id', userId).maybeSingle();
+      if (!member) return respond({ error: 'Company not found' }, 404);
     }
     const table = parsed.data.division_id ? 'company_divisions' : 'account_intelligence';
     const id = parsed.data.division_id ?? account.id;

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Block, interpolate, renderBlock } from "@/lib/landingBlocks";
 import { THEME_ACCENT } from "@/lib/landingThemes";
 import oceanImage from "@/assets/landing-ocean.jpg";
+import { LandingImg } from "@/components/LandingImg";
 import { BrandColors, hexToHsl } from '@/lib/landingCampaignDesign';
 
 type ThemedPage = {
@@ -52,9 +53,9 @@ export function ThemedLandingPage({ page, preview = false, onCta }: { page: Them
   } as CSSProperties;
   return <article className={`landing-theme landing-theme-${page.template} ${preview ? "theme-preview" : ""}`} style={tokens}>
     {sections.filter((section) => section.length).map((section, i) => <section key={i} className={`theme-section ${i === 0 ? "theme-hero" : "theme-content"}`}>
-      {i === 0 && (page.template !== "tidal" || page.hero_image_url) && <><img src={page.hero_image_url || oceanImage} alt={page.hero_image_url ? page.title : "Contemporary waterfront office"} width={1536} height={1024} fetchPriority={preview ? "auto" : "high"} className="theme-hero-image" /><div className="theme-hero-shade" /></>}
+      {i === 0 && (page.template !== "tidal" || page.hero_image_url) && <><LandingImg src={page.hero_image_url || oceanImage} alt={page.hero_image_url ? page.title : "Contemporary waterfront office"} width={1536} height={1024} fetchPriority={preview ? "auto" : "high"} className="theme-hero-image" /><div className="theme-hero-shade" /></>}
       <div className="theme-inner relative">
-        {i === 0 && <header className="theme-masthead">{page.logo_url ? <img src={page.logo_url} alt={page.title} className="max-h-12 max-w-48 object-contain" /> : <span className="font-display font-semibold">{page.title}</span>}</header>}
+        {i === 0 && <header className="theme-masthead">{page.logo_url ? <LandingImg src={page.logo_url} alt={page.title} className="max-h-12 max-w-48 object-contain" /> : <span className="font-display font-semibold">{page.title}</span>}</header>}
         <div className="theme-blocks">{section.map(({ block, index }) => <div key={block.id}>{render(block, index)}</div>)}</div>
       </div>
     </section>)}

@@ -34,6 +34,8 @@ import { useLandingDesignAccess } from '@/hooks/useLandingDesignAccess';
 import { BrandColors, validateLandingImage } from '@/lib/landingCampaignDesign';
 import { LandingCampaignPicker } from '@/components/LandingCampaignPicker';
 import { LandingImageCreator } from '@/components/LandingImageCreator';
+import { LandingImg } from '@/components/LandingImg';
+import { landingAssetUrl } from '@/lib/landingAsset';
 import { LandingPalettePicker } from '@/components/LandingPalettePicker';
 
 type Lead = { id: string; contact_name: string | null; company_name: string | null; email: string | null };
@@ -491,7 +493,7 @@ function EditorPanel({ page, leads, sequences, onSaved, onClose }: { page: Page;
                   <LandingThemePicker value={p.template} onChange={(v) => set("template", v)} />
                 </Field>
                 <Field label="Logo"><div className="flex gap-2"><Input value={p.logo_url || ""} onChange={(e) => set("logo_url", e.target.value)} placeholder="https://…/logo.png" /><ImageUploadButton workspaceId={p.workspace_id} onUploaded={(url) => set('logo_url', url)} /></div></Field>
-                <Field label="Cover image"><div className="flex flex-wrap gap-2"><Input className="min-w-0 flex-1" value={p.hero_image_url || ''} onChange={e => set('hero_image_url', e.target.value)} placeholder="https://…/cover.jpg" /><ImageUploadButton workspaceId={p.workspace_id} onUploaded={(url) => set('hero_image_url', url)} /><LandingImageCreator workspaceId={p.workspace_id} onCreated={url => set('hero_image_url', url)} /></div>{p.hero_image_url && <img src={p.hero_image_url} alt="Cover" className="mt-2 h-28 w-full object-cover rounded" />}</Field>
+                <Field label="Cover image"><div className="flex flex-wrap gap-2"><Input className="min-w-0 flex-1" value={p.hero_image_url || ''} onChange={e => set('hero_image_url', e.target.value)} placeholder="https://…/cover.jpg" /><ImageUploadButton workspaceId={p.workspace_id} onUploaded={(url) => set('hero_image_url', url)} /><LandingImageCreator workspaceId={p.workspace_id} onCreated={url => set('hero_image_url', url)} /></div>{p.hero_image_url && <LandingImg src={p.hero_image_url} alt="Cover" className="mt-2 h-28 w-full object-cover rounded" />}</Field>
                 <LandingPalettePicker accent={p.accent_color} colors={p.brand_colors} allowed={allowed} onChange={(accent, colors) => setP(value => ({ ...value, accent_color: accent, brand_colors: colors }))} workspaceId={p.workspace_id} />
                 <Field label="Accent color">
                   <div className="flex gap-2 items-center">
@@ -543,7 +545,7 @@ function LivePreview({ page }: { page: Page }) {
   return (
     <div className="min-h-full" style={wrapperStyle}>
       <div className={`max-w-2xl mx-auto px-6 py-10 ${onDark ? "text-white" : ""}`}>
-        {page.logo_url && <img src={page.logo_url} alt="" className={`h-8 mb-6 ${onDark ? "brightness-0 invert" : ""}`} />}
+        {page.logo_url && <LandingImg src={page.logo_url} alt="" className={`h-8 mb-6 ${onDark ? "brightness-0 invert" : ""}`} />}
         {hasBlocks ? (
           <div className="space-y-6">
             {page.blocks.map((b) => (
@@ -738,9 +740,7 @@ function ImageUploadButton({ workspaceId, onUploaded }: { workspaceId?: string; 
     const path = `${workspaceId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("landing-assets").upload(path, file, { contentType: file.type, upsert: false });
     if (error) { toast({ title: "Upload failed", description: error.message, variant: "destructive" }); setUploading(false); return; }
-    const { data } = await supabase.storage.from("landing-assets").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-    if (data?.signedUrl) onUploaded(data.signedUrl);
-    else toast({ title: 'Image link unavailable', description: 'Please upload again.', variant: 'destructive' });
+    onUploaded(landingAssetUrl(path));
     setUploading(false);
   };
 
@@ -809,7 +809,7 @@ function BlockEditor({ block, accent, workspaceId, onUpdate }: { block: Block; a
           </div>
           {block.url && (
             <div className="rounded border bg-muted/30 p-2">
-              <img src={block.url} alt={block.alt || ""} className="max-h-32 mx-auto rounded" />
+              <LandingImg src={block.url} alt={block.alt || ""} className="max-h-32 mx-auto rounded" />
             </div>
           )}
           <Input placeholder="Alt text" value={block.alt || ""} onChange={(e) => onUpdate({ alt: e.target.value } as any)} />
