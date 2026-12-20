@@ -266,7 +266,7 @@ function Bubble({ side, children, ai }: { side: "me" | "them"; children: React.R
             : "bg-success text-success-foreground"
           : "bg-muted text-primary-deep"
       }`}>
-        {ai && <span className="flex items-center gap-1 text-[9px] font-bold text-primary mb-0.5"><Sparkles className="h-2.5 w-2.5" /> AI suggestion</span>}
+        {ai && <span className="flex items-center gap-1 text-[9px] font-bold text-primary mb-0.5"><Lightbulb className="h-2.5 w-2.5" /> AI suggestion</span>}
         {children}
       </div>
     </div>
@@ -288,7 +288,7 @@ function AIDealIntelPanel() {
         {[
           { l: "Pipeline value",  v: "$1.84M",  d: "+$220k this week", icon: TrendingUp },
           { l: "Hot deals",       v: "12",      d: "score ≥ 80",       icon: Zap },
-          { l: "AI suggestions",  v: "27",      d: "ready to action",  icon: Sparkles },
+          { l: "AI suggestions",  v: "27",      d: "ready to action",  icon: Lightbulb },
           { l: "Forecast accuracy", v: "92%",   d: "last 90 days",     icon: CheckCircle2 },
         ].map((k) => {
           const Icon = k.icon;
@@ -325,7 +325,7 @@ function AIDealIntelPanel() {
                   {d.urgent && <span className="text-[9px] font-bold bg-hot/15 text-hot px-1.5 py-0.5 rounded">ACT NOW</span>}
                 </div>
                 <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
-                  <Sparkles className="h-2.5 w-2.5 text-primary" /> {d.next}
+                  <Lightbulb className="h-2.5 w-2.5 text-primary" /> {d.next}
                 </p>
               </div>
               <div className="text-right">
@@ -498,7 +498,7 @@ BCD ERP`;
     <div className="space-y-4">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { l: "Personalization", v: "11 signals", d: "used in this draft", icon: Sparkles },
+          { l: "Personalization", v: "11 signals", d: "used in this draft", icon: Lightbulb },
           { l: "Predicted reply", v: "24%",         d: "+3.9× your avg",    icon: TrendingUp },
           { l: "Tone match",      v: "Consultative", d: "matches Farah's LI", icon: CheckCircle2 },
           { l: "Spam score",      v: "0.3 / 10",    d: "inbox safe",        icon: CheckCircle2 },
@@ -522,7 +522,7 @@ BCD ERP`;
           <div className="px-4 py-2 border-b border-border/60 bg-muted/30 flex items-center justify-between">
             <p className="text-[10px] text-muted-foreground">To: farah@zenithmfg.com · Subject: A faster close — without replacing SAP</p>
             <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary">
-              <Sparkles className="h-3 w-3 animate-pulse" /> AI drafting
+              <Lightbulb className="h-3 w-3 animate-pulse" /> AI drafting
             </span>
           </div>
           <pre className="whitespace-pre-wrap font-sans text-[11px] text-primary-deep p-4 min-h-[260px] leading-relaxed">
