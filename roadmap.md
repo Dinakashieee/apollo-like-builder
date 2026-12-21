@@ -99,6 +99,7 @@
 - [x] Turn the daily bar red at 50 sends (amber from 40, blue below); add the missing amber status color.
 # Campaign leads
 - [x] Campaign Leads page: leads per campaign, platform counts, assign + status (Admin/Marketing), Sales sees assigned only.
+- [x] Clearly labelled in-app Create campaign form for Admin/Marketing; verified create/reload, duplicate warning, campaign lead link and compact layout. Temporary test campaign removed; paid-ad launching remains separate.
 - [x] Auto-intake link (auto-creates campaigns) and CSV import.
 - [ ] Direct LinkedIn/Facebook/TikTok/Google lead-form connections per subscriber (needs per-platform app approvals).
 - [ ] Launch real paid campaigns from the app (needs subscriber ad accounts connected).

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Copy, Loader2, Megaphone, Plus, Upload, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +6,8 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
@@ -34,6 +36,8 @@ export default function CampaignLeads() {
   const [filter, setFilter] = useState("all");
   const [newName, setNewName] = useState("");
   const [newPlatform, setNewPlatform] = useState<AdPlatform>("facebook");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const manage = canManageLeads(role);
@@ -78,11 +82,23 @@ export default function CampaignLeads() {
     setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   };
 
-  const addCampaign = async () => {
-    if (!current || !newName.trim()) return;
-    const { error } = await supabase.from("ad_campaigns").insert({ workspace_id: current.id, name: newName.trim(), platform: newPlatform, created_by: user?.id });
-    if (error) return toast({ title: "Could not create campaign", description: error.message.includes("duplicate") ? "A campaign with that name already exists on this platform." : error.message, variant: "destructive" });
-    setNewName(""); load();
+  const addCampaign = async (event: FormEvent) => {
+    event.preventDefault();
+    const name = newName.trim();
+    if (!current || !user || !name || creating) return;
+    setCreating(true);
+    const { error } = await supabase.from("ad_campaigns").insert({ workspace_id: current.id, name, platform: newPlatform, created_by: user.id });
+    if (error) {
+      toast({ title: "Could not create campaign", description: error.message.includes("duplicate") ? "A campaign with that name already exists on this platform." : error.message, variant: "destructive" });
+      setCreating(false);
+      return;
+    }
+    await load();
+    setNewName("");
+    setNewPlatform("facebook");
+    setCreateOpen(false);
+    setCreating(false);
+    toast({ title: "Campaign created", description: `${name} is ready. Copy its lead link to start collecting leads.` });
   };
 
   const copyCampaignLink = async (id: string) => {
@@ -135,7 +151,10 @@ export default function CampaignLeads() {
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Megaphone className="h-6 w-6" /> Campaign Leads</h1>
           <p className="text-sm text-muted-foreground">Leads from LinkedIn, Facebook, TikTok and Google Search campaigns in one place.{!manage && " You see the leads assigned to you."}</p>
         </div>
-        <Badge variant="outline" className="capitalize">Your role: {role}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          {manage && <Button onClick={() => setCreateOpen(true)}><Plus className="mr-2 h-4 w-4" />Create campaign</Button>}
+          <Badge variant="outline" className="capitalize">Your role: {role}</Badge>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-5">
@@ -176,14 +195,9 @@ export default function CampaignLeads() {
             <p className="text-xs text-muted-foreground">Direct LinkedIn, Facebook, TikTok and Google account connections and launching ads from here are coming next.</p>
           </div>
           <div className="space-y-3 rounded-lg border bg-card p-4">
-            <h2 className="font-semibold">Campaigns</h2>
-            <div className="flex gap-2">
-              <Input placeholder="Campaign name" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={200} />
-              <Select value={newPlatform} onValueChange={(v) => setNewPlatform(v as AdPlatform)}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-                <SelectContent>{AD_PLATFORMS.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}</SelectContent>
-              </Select>
-              <Button onClick={addCampaign}><Plus className="h-4 w-4" /></Button>
+            <div>
+              <h2 className="font-semibold">Campaigns</h2>
+              <p className="text-sm text-muted-foreground">Group leads by campaign and copy a unique intake link for each one.</p>
             </div>
             <div className="max-h-56 divide-y overflow-auto">
               {campaigns.map((c) => (
@@ -194,7 +208,7 @@ export default function CampaignLeads() {
                   <Button variant="ghost" size="sm" onClick={() => copyCampaignLink(c.id)}><Copy className="mr-1 h-3 w-3" />Link</Button>
                 </div>
               ))}
-              {!campaigns.length && <p className="py-2 text-sm text-muted-foreground">No campaigns yet.</p>}
+              {!campaigns.length && <p className="py-2 text-sm text-muted-foreground">No campaigns yet. Use Create campaign above to add your first one.</p>}
             </div>
           </div>
         </div>
@@ -262,6 +276,46 @@ export default function CampaignLeads() {
           </div>
         </div>
       )}
+
+      <Dialog open={createOpen} onOpenChange={(open) => { if (!creating) setCreateOpen(open); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create a campaign</DialogTitle>
+            <DialogDescription>
+              Set up a campaign inside EngageIQ.lk to collect, assign and track its leads. This does not launch or pay for ads.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={addCampaign} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="campaign-name">Campaign name</Label>
+              <Input
+                id="campaign-name"
+                placeholder="e.g. January decision-maker outreach"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                maxLength={200}
+                required
+                autoFocus
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-platform">Lead source</Label>
+              <Select value={newPlatform} onValueChange={(v) => setNewPlatform(v as AdPlatform)}>
+                <SelectTrigger id="campaign-platform" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{AD_PLATFORMS.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}</SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">After saving, copy the campaign's lead link for your connected form, Zapier or Make workflow.</p>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={creating} onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={creating || !newName.trim()}>
+                {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                {creating ? "Creating…" : "Create campaign"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
