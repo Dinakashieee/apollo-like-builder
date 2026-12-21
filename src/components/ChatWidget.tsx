@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { z } from "zod";
@@ -77,6 +78,8 @@ export function ChatWidget({ mode }: Props) {
   // Don't render assistant mode if no workspace/user
   if (mode === "assistant" && (!user || !current)) return null;
 
+  // The support chat answers with a paid AI service, so it only runs for signed-in accounts.
+  const needsSignIn = mode === "support" && !user;
   const showPreChatForm = mode === "support" && !visitor;
 
   const submitPreChat = (e: React.FormEvent) => {
@@ -125,11 +128,9 @@ export function ChatWidget({ mode }: Props) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       };
-      if (mode === "assistant") {
-        const { data } = await supabase.auth.getSession();
-        if (data.session?.access_token) {
-          headers.Authorization = `Bearer ${data.session.access_token}`;
-        }
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) {
+        headers.Authorization = `Bearer ${data.session.access_token}`;
       }
 
       const body =
@@ -235,7 +236,9 @@ export function ChatWidget({ mode }: Props) {
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
                 </span>
                 {mode === "support"
-                  ? visitor
+                  ? needsSignIn
+                    ? "Sign in to start chatting"
+                    : visitor
                     ? `Chatting as ${visitor.name}`
                     : "Tell us a bit about you to start"
                   : "Powered by your workspace data"}
@@ -251,7 +254,20 @@ export function ChatWidget({ mode }: Props) {
           </div>
 
           {mode === "assistant" && <Tabs value={chatView} onValueChange={setChatView} className="px-3 py-2 border-b border-border"><TabsList className="grid grid-cols-2 w-full"><TabsTrigger value="assistant">Assistant</TabsTrigger><TabsTrigger value="daily">Daily work update</TabsTrigger></TabsList></Tabs>}
-          {mode === "assistant" && chatView === "daily" ? <DailyWorkUpdateChat key={`${user?.id}-${current?.id}`} /> : showPreChatForm ? (
+          {mode === "assistant" && chatView === "daily" ? <DailyWorkUpdateChat key={`${user?.id}-${current?.id}`} /> : needsSignIn ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <p className="text-sm text-foreground font-medium">Chat is for signed-in accounts</p>
+              <p className="text-sm text-muted-foreground">
+                Create a free account or sign in to ask about features and pricing. Prefer to talk to a person? Book a demo or email support@engageiqlk.com.
+              </p>
+              <Button asChild className="w-full">
+                <Link to="/auth">Sign in or create a free account</Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/demo">Book a demo</Link>
+              </Button>
+            </div>
+          ) : showPreChatForm ? (
             <form onSubmit={submitPreChat} className="flex-1 overflow-y-auto p-4 space-y-3">
               <p className="text-sm text-muted-foreground">
                 Before we start, please share a few details so we can help you better.
